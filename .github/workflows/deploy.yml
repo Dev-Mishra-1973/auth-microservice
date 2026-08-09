@@ -44,11 +44,13 @@ jobs:
 
             # Run new container
             docker run -d \
-              -p 3000:3000 \
-              --name auth-api \
-              --restart always \
-              -e JWT_SECRET=${{ secrets.JWT_SECRET }} \
-              -e NODE_ENV=production \
-              auth-api
+            -p 3000:3000 \
+            --name auth-api \
+            --restart always \
+            -e JWT_SECRET=your_super_secret_key \
+            -e JWT_EXPIRES_IN=24h \
+            -e NODE_ENV=production \
+            auth-api
+
 
             echo "✅ Deployment successful!"

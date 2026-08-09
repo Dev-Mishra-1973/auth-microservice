@@ -3,10 +3,7 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const db = require("../db/database");
-const {
-  verifyToken,
-  requirePrivilege,
-} = require("../middleware/auth");
+const { verifyToken, requirePrivilege } = require("../middleware/auth");
 
 // ─────────────────────────────────────────
 // POST /auth/login
@@ -37,9 +34,7 @@ router.post("/login", (req, res) => {
 
   try {
     // ── Find User by Email ──
-    const user = db
-      .prepare("SELECT * FROM users WHERE email = ?")
-      .get(email);
+    const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
 
     // ── User Not Found ──
     if (!user) {
@@ -60,10 +55,7 @@ router.post("/login", (req, res) => {
     }
 
     // ── Verify Password ──
-    const isPasswordValid = bcrypt.compareSync(
-      password,
-      user.password
-    );
+    const isPasswordValid = bcrypt.compareSync(password, user.password);
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -74,9 +66,7 @@ router.post("/login", (req, res) => {
     }
 
     // ── Parse Privileges ──
-    const privilegesList = user.privileges
-      .split(",")
-      .map((p) => p.trim());
+    const privilegesList = user.privileges.split(",").map((p) => p.trim());
 
     // ── Generate JWT Token ──
     const token = jwt.sign(
@@ -86,7 +76,9 @@ router.post("/login", (req, res) => {
         privileges: privilegesList,
       },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      {
+        expiresIn: process.env.JWT_EXPIRES_IN || "24h", // ← add default
+      },
     );
 
     // ── Success Response ──
@@ -102,7 +94,6 @@ router.post("/login", (req, res) => {
         createdAt: user.created_at,
       },
     });
-
   } catch (error) {
     console.error("Login error:", error);
     return res.status(500).json({
@@ -120,7 +111,7 @@ router.get("/me", verifyToken, (req, res) => {
   try {
     const user = db
       .prepare(
-        "SELECT id, email, privileges, created_at FROM users WHERE id = ?"
+        "SELECT id, email, privileges, created_at FROM users WHERE id = ?",
       )
       .get(req.user.id);
 
@@ -131,9 +122,7 @@ router.get("/me", verifyToken, (req, res) => {
       });
     }
 
-    const privilegesList = user.privileges
-      .split(",")
-      .map((p) => p.trim());
+    const privilegesList = user.privileges.split(",").map((p) => p.trim());
 
     return res.status(200).json({
       success: true,
@@ -156,60 +145,45 @@ router.get("/me", verifyToken, (req, res) => {
 // GET /auth/admin
 // Protected - Admin only
 // ─────────────────────────────────────────
-router.get(
-  "/admin",
-  verifyToken,
-  requirePrivilege("admin"),
-  (req, res) => {
-    return res.status(200).json({
-      success: true,
-      message: "Welcome Admin 👑",
-      data: {
-        dashboard: "admin panel",
-        access: "full",
-      },
-    });
-  }
-);
+router.get("/admin", verifyToken, requirePrivilege("admin"), (req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: "Welcome Admin 👑",
+    data: {
+      dashboard: "admin panel",
+      access: "full",
+    },
+  });
+});
 
 // ─────────────────────────────────────────
 // GET /auth/editor
 // Protected - Write privilege
 // ─────────────────────────────────────────
-router.get(
-  "/editor",
-  verifyToken,
-  requirePrivilege("write"),
-  (req, res) => {
-    return res.status(200).json({
-      success: true,
-      message: "Welcome Editor ✏️",
-      data: {
-        dashboard: "editor panel",
-        access: "read, write",
-      },
-    });
-  }
-);
+router.get("/editor", verifyToken, requirePrivilege("write"), (req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: "Welcome Editor ✏️",
+    data: {
+      dashboard: "editor panel",
+      access: "read, write",
+    },
+  });
+});
 
 // ─────────────────────────────────────────
 // GET /auth/viewer
 // Protected - Read privilege
 // ─────────────────────────────────────────
-router.get(
-  "/viewer",
-  verifyToken,
-  requirePrivilege("read"),
-  (req, res) => {
-    return res.status(200).json({
-      success: true,
-      message: "Welcome Viewer 👁️",
-      data: {
-        dashboard: "viewer panel",
-        access: "read only",
-      },
-    });
-  }
-);
+router.get("/viewer", verifyToken, requirePrivilege("read"), (req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: "Welcome Viewer 👁️",
+    data: {
+      dashboard: "viewer panel",
+      access: "read only",
+    },
+  });
+});
 
 module.exports = router;
