@@ -1,18 +1,20 @@
-// ─────────────────────────────────────────
-// API Base URL
-// ─────────────────────────────────────────
 const API_URL = window.location.origin;
 
-// ─────────────────────────────────────────
-// Elements
-// ─────────────────────────────────────────
 const loginCard = document.getElementById("loginCard");
 const signupCard = document.getElementById("signupCard");
 const dashboardCard = document.getElementById("dashboardCard");
 
-// ─────────────────────────────────────────
-// Refresh User Data from Server
-// ─────────────────────────────────────────
+// Safe listener helper
+function safeAddListener(id, event, handler) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener(event, handler);
+  } else {
+    console.warn(`Element #${id} not found`);
+  }
+}
+
+// ─── Refresh User Data ───
 async function refreshUserData() {
   const token = localStorage.getItem("token");
   if (!token) return null;
@@ -36,24 +38,20 @@ async function refreshUserData() {
   }
 }
 
-// ─────────────────────────────────────────
-// Form Switching
-// ─────────────────────────────────────────
-document.getElementById("showSignup").addEventListener("click", (e) => {
+// ─── Form Switching ───
+safeAddListener("showSignup", "click", (e) => {
   e.preventDefault();
   loginCard.classList.add("hidden");
   signupCard.classList.remove("hidden");
 });
 
-document.getElementById("showLogin").addEventListener("click", (e) => {
+safeAddListener("showLogin", "click", (e) => {
   e.preventDefault();
   signupCard.classList.add("hidden");
   loginCard.classList.remove("hidden");
 });
 
-// ─────────────────────────────────────────
-// Auto Login - Fetch Fresh Data on Page Load
-// ─────────────────────────────────────────
+// ─── Auto Login ───
 (async () => {
   const savedToken = localStorage.getItem("token");
   if (savedToken) {
@@ -64,10 +62,8 @@ document.getElementById("showLogin").addEventListener("click", (e) => {
   }
 })();
 
-// ─────────────────────────────────────────
-// LOGIN Handler
-// ─────────────────────────────────────────
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
+// ─── LOGIN ───
+safeAddListener("loginForm", "submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("loginEmail").value;
   const password = document.getElementById("loginPassword").value;
@@ -103,10 +99,8 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   }
 });
 
-// ─────────────────────────────────────────
-// SIGNUP Handler
-// ─────────────────────────────────────────
-document.getElementById("signupForm").addEventListener("submit", async (e) => {
+// ─── SIGNUP ───
+safeAddListener("signupForm", "submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("signupEmail").value;
   const password = document.getElementById("signupPassword").value;
@@ -149,9 +143,7 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
   }
 });
 
-// ─────────────────────────────────────────
-// Show Dashboard
-// ─────────────────────────────────────────
+// ─── SHOW DASHBOARD ───
 function showDashboard(user, token) {
   loginCard.classList.add("hidden");
   signupCard.classList.add("hidden");
@@ -163,7 +155,6 @@ function showDashboard(user, token) {
     .charAt(0)
     .toUpperCase();
 
-  // Update privileges
   const privList = document.getElementById("privilegesList");
   privList.innerHTML = "";
   user.privileges.forEach((p) => {
@@ -173,49 +164,42 @@ function showDashboard(user, token) {
     privList.appendChild(tag);
   });
 
-  // Show admin panel if admin, else show request section
+  const adminPanel = document.getElementById("adminPanel");
+  const requestSection = document.getElementById("requestSection");
+
   if (user.privileges.includes("admin")) {
-    document.getElementById("adminPanel").classList.remove("hidden");
-    document.getElementById("requestSection").classList.add("hidden");
+    if (adminPanel) adminPanel.classList.remove("hidden");
+    if (requestSection) requestSection.classList.add("hidden");
   } else {
-    document.getElementById("adminPanel").classList.add("hidden");
-    document.getElementById("requestSection").classList.remove("hidden");
+    if (adminPanel) adminPanel.classList.add("hidden");
+    if (requestSection) requestSection.classList.remove("hidden");
   }
 }
 
-// ─────────────────────────────────────────
-// Manual Refresh Privileges Button
-// ─────────────────────────────────────────
-document
-  .getElementById("refreshPrivileges")
-  .addEventListener("click", async () => {
-    const btn = document.getElementById("refreshPrivileges");
-    btn.textContent = "⏳ Refreshing...";
-    btn.disabled = true;
+// ─── REFRESH BUTTON ───
+safeAddListener("refreshPrivileges", "click", async () => {
+  const btn = document.getElementById("refreshPrivileges");
+  btn.textContent = "⏳ Refreshing...";
+  btn.disabled = true;
 
-    const freshUser = await refreshUserData();
-    const token = localStorage.getItem("token");
+  const freshUser = await refreshUserData();
+  const token = localStorage.getItem("token");
 
-    if (freshUser) {
-      showDashboard(freshUser, token);
-      btn.textContent = "✅ Updated!";
-      setTimeout(() => {
-        btn.textContent = "🔄 Refresh";
-        btn.disabled = false;
-      }, 1500);
-    } else {
-      btn.textContent = "❌ Failed";
-      setTimeout(() => {
-        btn.textContent = "🔄 Refresh";
-        btn.disabled = false;
-      }, 1500);
-    }
-  });
+  if (freshUser) {
+    showDashboard(freshUser, token);
+    btn.textContent = "✅ Updated!";
+  } else {
+    btn.textContent = "❌ Failed";
+  }
 
-// ─────────────────────────────────────────
-// Request Privilege
-// ─────────────────────────────────────────
-document.getElementById("requestBtn").addEventListener("click", async () => {
+  setTimeout(() => {
+    btn.textContent = "🔄 Refresh";
+    btn.disabled = false;
+  }, 1500);
+});
+
+// ─── REQUEST PRIVILEGE ───
+safeAddListener("requestBtn", "click", async () => {
   const privilege = document.getElementById("privilegeSelect").value;
   const reason = document.getElementById("requestReason").value;
   const msgEl = document.getElementById("requestMsg");
@@ -253,98 +237,88 @@ document.getElementById("requestBtn").addEventListener("click", async () => {
   }
 });
 
-// ─────────────────────────────────────────
-// Load My Requests
-// ─────────────────────────────────────────
-document
-  .getElementById("loadMyRequests")
-  .addEventListener("click", async () => {
-    const token = localStorage.getItem("token");
-    const listEl = document.getElementById("myRequestsList");
-    listEl.innerHTML = "Loading...";
+// ─── LOAD MY REQUESTS ───
+safeAddListener("loadMyRequests", "click", async () => {
+  const token = localStorage.getItem("token");
+  const listEl = document.getElementById("myRequestsList");
+  listEl.innerHTML = "Loading...";
 
-    try {
-      const res = await fetch(`${API_URL}/auth/my-requests`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
+  try {
+    const res = await fetch(`${API_URL}/auth/my-requests`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
 
-      if (data.requests.length === 0) {
-        listEl.innerHTML = "<p class='no-requests'>No requests yet</p>";
-        return;
-      }
-
-      listEl.innerHTML = data.requests
-        .map(
-          (r) => `
-        <div class="request-item">
-          <div>
-            <strong>${r.requested_privilege}</strong>
-            <span class="status status-${r.status}">${r.status}</span>
-          </div>
-          ${r.reason ? `<p class="reason">${r.reason}</p>` : ""}
-          <small>${new Date(r.created_at).toLocaleString()}</small>
-        </div>
-      `
-        )
-        .join("");
-    } catch (err) {
-      listEl.innerHTML = "Error loading requests";
+    if (data.requests.length === 0) {
+      listEl.innerHTML = "<p class='no-requests'>No requests yet</p>";
+      return;
     }
-  });
 
-// ─────────────────────────────────────────
-// Load All Requests (Admin Only)
-// ─────────────────────────────────────────
-document
-  .getElementById("loadAllRequests")
-  .addEventListener("click", async () => {
-    const token = localStorage.getItem("token");
-    const listEl = document.getElementById("allRequestsList");
-    listEl.innerHTML = "Loading...";
-
-    try {
-      const res = await fetch(`${API_URL}/auth/all-requests`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-
-      if (data.requests.length === 0) {
-        listEl.innerHTML = "<p class='no-requests'>No requests</p>";
-        return;
-      }
-
-      listEl.innerHTML = data.requests
-        .map(
-          (r) => `
-        <div class="request-item">
-          <div>
-            <strong>${r.user_email}</strong> wants 
-            <span class="privilege-tag privilege-${r.requested_privilege}">${r.requested_privilege}</span>
-            <span class="status status-${r.status}">${r.status}</span>
-          </div>
-          ${r.reason ? `<p class="reason">💬 ${r.reason}</p>` : ""}
-          <small>${new Date(r.created_at).toLocaleString()}</small>
-          ${
-            r.status === "pending"
-              ? `<div class="action-buttons">
-                  <button onclick="reviewRequest(${r.id}, 'approve')" class="approve-btn">✅ Approve</button>
-                  <button onclick="reviewRequest(${r.id}, 'reject')" class="reject-btn">❌ Reject</button>
-                </div>`
-              : `<small class="reviewed">Reviewed by ${r.reviewed_by || "N/A"}</small>`
-          }
+    listEl.innerHTML = data.requests
+      .map(
+        (r) => `
+      <div class="request-item">
+        <div>
+          <strong>${r.requested_privilege}</strong>
+          <span class="status status-${r.status}">${r.status}</span>
         </div>
-      `
-        )
-        .join("");
-    } catch (err) {
-      listEl.innerHTML = "Error loading requests";
-    }
-  });
+        ${r.reason ? `<p class="reason">${r.reason}</p>` : ""}
+        <small>${new Date(r.created_at).toLocaleString()}</small>
+      </div>
+    `
+      )
+      .join("");
+  } catch (err) {
+    listEl.innerHTML = "Error loading requests";
+  }
+});
 
-// ─────────────────────────────────────────
-// Review Request (Admin) - approve/reject
-// ─────────────────────────────────────────
+// ─── LOAD ALL REQUESTS (ADMIN) ───
+safeAddListener("loadAllRequests", "click", async () => {
+  const token = localStorage.getItem("token");
+  const listEl = document.getElementById("allRequestsList");
+  listEl.innerHTML = "Loading...";
+
+  try {
+    const res = await fetch(`${API_URL}/auth/all-requests`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+
+    if (data.requests.length === 0) {
+      listEl.innerHTML = "<p class='no-requests'>No requests</p>";
+      return;
+    }
+
+    listEl.innerHTML = data.requests
+      .map(
+        (r) => `
+      <div class="request-item">
+        <div>
+          <strong>${r.user_email}</strong> wants 
+          <span class="privilege-tag privilege-${r.requested_privilege}">${r.requested_privilege}</span>
+          <span class="status status-${r.status}">${r.status}</span>
+        </div>
+        ${r.reason ? `<p class="reason">💬 ${r.reason}</p>` : ""}
+        <small>${new Date(r.created_at).toLocaleString()}</small>
+        ${
+          r.status === "pending"
+            ? `<div class="action-buttons">
+                <button onclick="reviewRequest(${r.id}, 'approve')" class="approve-btn">✅ Approve</button>
+                <button onclick="reviewRequest(${r.id}, 'reject')" class="reject-btn">❌ Reject</button>
+              </div>`
+            : `<small class="reviewed">Reviewed by ${r.reviewed_by || "N/A"}</small>`
+        }
+      </div>
+    `
+      )
+      .join("");
+  } catch (err) {
+    listEl.innerHTML = "Error loading requests";
+  }
+});
+
+// ─── REVIEW REQUEST ───
 async function reviewRequest(id, action) {
   const token = localStorage.getItem("token");
 
@@ -366,9 +340,7 @@ async function reviewRequest(id, action) {
   }
 }
 
-// ─────────────────────────────────────────
-// Test Protected Routes Buttons
-// ─────────────────────────────────────────
+// ─── TEST PROTECTED ROUTES ───
 document.querySelectorAll(".test-btn").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const route = btn.dataset.route;
@@ -391,24 +363,19 @@ document.querySelectorAll(".test-btn").forEach((btn) => {
   });
 });
 
-// ─────────────────────────────────────────
-// Logout
-// ─────────────────────────────────────────
-document.getElementById("logoutBtn").addEventListener("click", () => {
+// ─── LOGOUT ───
+safeAddListener("logoutBtn", "click", () => {
   localStorage.clear();
   location.reload();
 });
 
-// ─────────────────────────────────────────
-// Auto-refresh User Data Every 30 Seconds
-// ─────────────────────────────────────────
+// ─── AUTO REFRESH EVERY 30 SECONDS ───
 setInterval(async () => {
   const token = localStorage.getItem("token");
   if (token && !dashboardCard.classList.contains("hidden")) {
     const freshUser = await refreshUserData();
     if (freshUser) {
       const currentUser = JSON.parse(localStorage.getItem("user"));
-      // Only update UI if privileges changed
       if (
         JSON.stringify(currentUser.privileges) !==
         JSON.stringify(freshUser.privileges)
@@ -418,21 +385,16 @@ setInterval(async () => {
       }
     }
   }
-}, 30000); // 30 seconds
+}, 30000);
 
-// ─────────────────────────────────────────
-// Show Notification Toast
-// ─────────────────────────────────────────
+// ─── NOTIFICATION ───
 function showNotification(message) {
   const notif = document.createElement("div");
   notif.className = "notification";
   notif.textContent = message;
   document.body.appendChild(notif);
 
-  setTimeout(() => {
-    notif.classList.add("show");
-  }, 100);
-
+  setTimeout(() => notif.classList.add("show"), 100);
   setTimeout(() => {
     notif.classList.remove("show");
     setTimeout(() => notif.remove(), 300);

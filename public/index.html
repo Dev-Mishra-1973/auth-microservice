@@ -84,7 +84,10 @@
       </div>
 
       <div class="section">
-        <h3>🎯 Your Privileges</h3>
+        <div class="section-header">
+          <h3>🎯 Your Privileges</h3>
+          <button id="refreshPrivileges" class="refresh-btn">🔄 Refresh</button>
+        </div>
         <div id="privilegesList" class="privileges"></div>
       </div>
 
@@ -111,7 +114,7 @@
         <div id="myRequestsList" class="requests-list"></div>
       </div>
 
-      <!-- Admin Panel (Only for admin) -->
+      <!-- Admin Panel -->
       <div class="section hidden" id="adminPanel">
         <h3>👑 Admin Panel - Pending Requests</h3>
         <button id="loadAllRequests" class="secondary-btn">Load All Requests</button>
