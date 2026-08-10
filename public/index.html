@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auth Microservice</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    
+    <!-- Login Card -->
+    <div class="card" id="loginCard">
+      <div class="header">
+        <div class="logo">🔐</div>
+        <h1>Auth Microservice</h1>
+        <p>Sign in to your account</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <label>Email</label>
+          <input 
+            type="email" 
+            id="email" 
+            placeholder="admin@example.com" 
+            required 
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            placeholder="Enter password" 
+            required 
+          />
+        </div>
+
+        <button type="submit" id="loginBtn">
+          Sign In
+        </button>
+
+        <div id="errorMsg" class="error"></div>
+      </form>
+
+      <div class="demo-users">
+        <p>Demo users:</p>
+        <div class="user-chip" data-email="admin@example.com" data-pass="admin123">
+          👑 Admin
+        </div>
+        <div class="user-chip" data-email="editor@example.com" data-pass="editor123">
+          ✏️ Editor
+        </div>
+        <div class="user-chip" data-email="viewer@example.com" data-pass="viewer123">
+          👁️ Viewer
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Card (Hidden by default) -->
+    <div class="card dashboard hidden" id="dashboardCard">
+      <div class="dashboard-header">
+        <div class="avatar" id="userAvatar">?</div>
+        <div>
+          <h2 id="userEmail">User</h2>
+          <p id="userId">ID: -</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>🎯 Your Privileges</h3>
+        <div id="privilegesList" class="privileges"></div>
+      </div>
+
+      <div class="section">
+        <h3>🔑 JWT Token</h3>
+        <div class="token-box" id="tokenBox"></div>
+      </div>
+
+      <div class="section">
+        <h3>🧪 Test Protected Routes</h3>
+        <div class="button-group">
+          <button class="test-btn" data-route="/auth/me">
+            GET /auth/me
+          </button>
+          <button class="test-btn" data-route="/auth/admin">
+            GET /auth/admin
+          </button>
+          <button class="test-btn" data-route="/auth/editor">
+            GET /auth/editor
+          </button>
+          <button class="test-btn" data-route="/auth/viewer">
+            GET /auth/viewer
+          </button>
+        </div>
+
+        <div class="response-box" id="responseBox">
+          Click a button to test the API...
+        </div>
+      </div>
+
+      <button class="logout-btn" id="logoutBtn">
+        Logout
+      </button>
+    </div>
+
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>
