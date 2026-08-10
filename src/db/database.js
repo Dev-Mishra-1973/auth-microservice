@@ -1,23 +1,19 @@
 const Database = require("better-sqlite3");
 const path = require("path");
 
-// ─────────────────────────────────────────
-// Connect to SQLite database
-// ─────────────────────────────────────────
 const db = new Database(
   path.join(__dirname, "../../app.db"),
   {
-    verbose: console.log,
+    verbose: process.env.NODE_ENV === "development" 
+      ? console.log 
+      : null,
   }
 );
 
-// ─────────────────────────────────────────
-// Enable WAL mode for better performance
-// ─────────────────────────────────────────
 db.pragma("journal_mode = WAL");
 
 // ─────────────────────────────────────────
-// Create users table if not exists
+// Users Table
 // ─────────────────────────────────────────
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -28,6 +24,24 @@ db.exec(`
     is_active   INTEGER NOT NULL DEFAULT 1,
     created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+// ─────────────────────────────────────────
+// Privilege Requests Table
+// ─────────────────────────────────────────
+db.exec(`
+  CREATE TABLE IF NOT EXISTS privilege_requests (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id           INTEGER NOT NULL,
+    user_email        TEXT NOT NULL,
+    requested_privilege TEXT NOT NULL,
+    reason            TEXT,
+    status            TEXT NOT NULL DEFAULT 'pending',
+    reviewed_by       TEXT,
+    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at       DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id)
   )
 `);
 
